@@ -17,6 +17,8 @@ private let site = URL(fileURLWithPath: "web/site", isDirectory: true)
     #expect(!home.contains("ftls.wasm"))
     let game = try String(contentsOf: site.appendingPathComponent("app/index.html"), encoding: .utf8)
     #expect(game.contains("Orbit · The Lost Chord"))
+    #expect(home.contains(#"bundleIdentifier:"com.LoganShire.Orbit.Home""#))
+    #expect(game.contains(#"bundleIdentifier:"com.LoganShire.Orbit""#))
     #expect(game.contains("navigator.gpu"))
     for path in ["app.wasm", "ftls.wasm", "LICENSE", "OrbitCredits.txt",
                  "FTLS-LICENSE.txt", "Swift-LICENSE.txt", "WASI-LICENSES.txt", "IsomerThirdPartyNotices.txt"] {
