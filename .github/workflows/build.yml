@@ -1,0 +1,62 @@
+name: Build
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Verify only, or also retain unsigned Apple packages and the web site in Nimbus for three days.
+        type: choice
+        options: [verify, packages]
+        default: verify
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('orbit-pr-{0}', github.event.pull_request.number) || 'orbit-release' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Nimbus accepts same-repository branches. A skipped fork check is
+  # insufficient for merge. Bring the change onto a reviewed local branch.
+  pr:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, ci]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/verify
+
+  # Unsigned preparation only. No release credentials, draft or deployment.
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, ci]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/verify
+
+      - name: Check the device and Mac archives and package the complete site
+        if: inputs.run == 'packages'
+        shell: bash
+        run: |
+          apple="$(bazel --bazelrc="$ORBIT_BAZEL_RC" info -c opt --config=apple_on_linux --features=disable_legacy_signing --ios_multi_cpus=arm64 --macos_cpus=arm64 bazel-bin)/apple"
+          unzip -tq "$apple/ios.ipa"
+          unzip -tq "$apple/macos.zip"
+          echo "ORBIT_APPLE=$apple" >> "$GITHUB_ENV"
+          bin="$(bazel --bazelrc="$ORBIT_BAZEL_RC" info -c opt bazel-bin)"
+          tar -czf "$RUNNER_TEMP/orbit-site.tar.gz" -C "$bin/web/site" .
+
+      - name: Retain private review files in this Nimbus run
+        if: inputs.run == 'packages'
+        shell: bash
+        run: |
+          /opt/nimbus/bin/nimbus job storage-put "$ORBIT_APPLE/ios.ipa" --name Orbit-iOS-unsigned.ipa --ttl 3d
+          /opt/nimbus/bin/nimbus job storage-put "$ORBIT_APPLE/macos.zip" --name Orbit-macOS-unsigned.zip --ttl 3d
+          /opt/nimbus/bin/nimbus job storage-put "$RUNNER_TEMP/orbit-site.tar.gz" --name orbit-site.tar.gz --ttl 3d

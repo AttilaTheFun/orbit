@@ -1,0 +1,35 @@
+name: Verify Orbit
+description: Exercise the standalone game and build its unsigned Apple apps in one Nimbus container.
+runs:
+  using: composite
+  steps:
+    - name: Configure the Nimbus cache and SDK downloader
+      shell: bash
+      run: |
+        /opt/nimbus/bin/nimbus job cache-write --wait-for-job 600
+        rc="$(/opt/nimbus/bin/nimbus job bazel-config --dir "$RUNNER_TEMP/nimbus" --no-apple-on-linux)"
+        echo "ORBIT_BAZEL_RC=$rc" >> "$GITHUB_ENV"
+
+    # The browser test drives the real WebGPU app in Chromium and checks
+    # its exported recordings against the native CLI in the same job.
+    - name: Verify the simulation, CLI, homepage, game and Swift remix
+      shell: bash
+      run: |
+        bazel --bazelrc="$ORBIT_BAZEL_RC" build -c opt --remote_download_toplevel //:OrbitCLI //web:site
+        bazel --bazelrc="$ORBIT_BAZEL_RC" test -c opt --build_tests_only \
+          --nocache_test_results --test_output=errors --test_timeout=120,300,1800,3600 \
+          --test_env=CHROME=/opt/chrome/chrome //...
+
+    # Apple SDKs and tools come through the Nimbus downloader only for
+    # these targets. The last build leaves device and Mac archives together.
+    - name: Build for iPhone and iPad simulators
+      shell: bash
+      run: |
+        bazel --bazelrc="$ORBIT_BAZEL_RC" build -c opt --config=apple_on_linux \
+          --features=disable_legacy_signing --ios_multi_cpus=sim_arm64 //apple:ios
+
+    - name: Build unsigned arm64 iPhone, iPad and Mac apps
+      shell: bash
+      run: |
+        bazel --bazelrc="$ORBIT_BAZEL_RC" build -c opt --config=apple_on_linux --remote_download_toplevel \
+          --features=disable_legacy_signing --ios_multi_cpus=arm64 --macos_cpus=arm64 //apple:ios //apple:macos

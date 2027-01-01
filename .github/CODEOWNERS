@@ -1,0 +1,9 @@
+# CI, including this policy.
+/.github/ @AttilaTheFun
+
+# Licensing, app identity, version and signing.
+LICENSE @AttilaTheFun
+/apple/BUILD.bazel @AttilaTheFun
+/apple/Info.plist @AttilaTheFun
+/apple/iOS.plist @AttilaTheFun
+/apple/Orbit.entitlements @AttilaTheFun
