@@ -37,7 +37,7 @@ try {
     ]);
     const host = viewportHost();
     await boot({canvas:document.getElementById("canvas"),wasmURL:"./app.wasm",rendererName:"dom",
-        bundleIdentifier:"dev.orbit.game",bundleName:"Orbit",dependencies:{viewport:Dependencies.viewportService(() => host)}});
+        bundleIdentifier:"com.LoganShire.Orbit",bundleName:"Orbit",dependencies:{viewport:Dependencies.viewportService(() => host)}});
     document.getElementById("loading").remove();
 } catch {
     document.getElementById("message").textContent = message;

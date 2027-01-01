@@ -1292,7 +1292,7 @@ struct BrowserFlight {
                 databases:await indexedDB.databases()}))()
             """)
         func owned(_ key: String) -> Bool {
-            key.hasPrefix("dev.orbit.game-") || key.hasPrefix("orbit-lost-chord-")
+            key.hasPrefix("com.LoganShire.Orbit-") || key.hasPrefix("orbit-lost-chord-")
         }
         func database(_ entry: Object) -> Bool {
             guard let name = entry["name"] as? String else { return false }
