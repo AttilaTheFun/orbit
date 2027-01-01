@@ -1,0 +1,18 @@
+load("@rules_swift//swift:swift.bzl", "swift_test")
+
+swift_test(
+    name = "browser",
+    size = "large",
+    srcs = [
+        "BrowserFlight.swift",
+        "BrowserMovie.swift",
+        "OrbitBrowserTests.swift",
+        "SiteTests.swift",
+        "@browser_support//:Chrome.swift",
+        "@browser_support//:Site.swift",
+        "@browser_support//:StageSite.swift",
+    ],
+    data = ["//:OrbitCLI", "//web/app:app_site"],
+    features = ["swift.enable_v6", "swift.treat_warnings_as_errors"],
+    target_compatible_with = ["@platforms//os:linux"],
+)

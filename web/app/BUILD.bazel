@@ -1,0 +1,46 @@
+load("@isomer//swift_ffi/rules:swift_wasm_reactor.bzl", "swift_wasm_reactor")
+load("@isomer//tools/wasm:defs.bzl", "isomer_web_app")
+
+exports_files(["BUILD.ftls.bazel"])
+
+swift_wasm_reactor(
+    name = "ftls",
+    swift = "@ftls//:bridge",
+    exports = ["ftls_alloc", "ftls_compile"],
+    linkopts = [
+        "-Xlinker", "--strip-all",
+        "-Xlinker", "-z",
+        "-Xlinker", "stack-size=8388608",
+        "-Xlinker", "--max-memory=134217728",
+    ],
+)
+
+genrule(
+    name = "ftls_license",
+    srcs = ["@ftls//:LICENSE"],
+    outs = ["FTLS-LICENSE.txt"],
+    cmd = "cp $< $@",
+)
+
+isomer_web_app(
+    name = "app",
+    index = "index.html",
+    assets = ["//:package_sources"],
+    extra_pages = [
+        "ViewportHost.js",
+        "SwiftPreview.js",
+        ":ftls.wasm",
+        "@ftls//:Tools/BrowserWorker/compiler.js",
+        "@ftls//:Tools/BrowserWorker/worker.js",
+    ],
+    notices = [
+        "//:OrbitCredits.txt",
+        "//:LICENSE",
+        "Swift-LICENSE.txt",
+        "WASI-LICENSES.txt",
+        ":ftls_license",
+    ],
+    query = "",
+    site_visibility = ["//visibility:public"],
+    swift_library = "//:Orbit",
+)

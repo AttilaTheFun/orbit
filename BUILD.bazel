@@ -1,0 +1,81 @@
+load("@rules_swift//swift:swift.bzl", "swift_binary", "swift_library", "swift_test")
+
+package(features = ["swift.enable_v6"])
+
+# Isomer supplies Metal, SwiftUI and the web viewport to ShakerWorld on WASI.
+alias(
+    name = "world_ui",
+    actual = select({
+        "@platforms//os:wasi": "@isomer//:swift_ui",
+        "//conditions:default": "@isomer//frameworks/implicit:none",
+    }),
+    visibility = ["//visibility:public"],
+)
+
+_SHAKER = [
+    "@swiftpkg_shaker//:ShakerGeometry",
+    "@swiftpkg_shaker//:ShakerScene",
+    "@swiftpkg_shaker//:ShakerWorld",
+]
+
+swift_library(
+    name = "OrbitLibrary",
+    features = ["swift.enable_testing"],
+    srcs = glob(["Sources/OrbitLibrary/**/*.swift"]) + select({
+        "@platforms//os:wasi": ["@isomer//shared/swift_highlighter:srcs"],
+        "//conditions:default": [],
+    }),
+    module_name = "OrbitLibrary",
+    visibility = ["//visibility:public"],
+    deps = _SHAKER + select({
+        "@platforms//os:wasi": [
+            "@isomer//:isomer",
+            "@isomer//:swift_ui",
+            "@isomer//metal/metal",
+            "@isomer//metal/web",
+        ],
+        "//conditions:default": [],
+    }),
+)
+
+swift_binary(
+    name = "OrbitCLI",
+    visibility = ["//web/tests:__pkg__"],
+    srcs = ["Sources/OrbitCLI/OrbitCLI.swift"],
+    copts = ["-parse-as-library"],
+    deps = [":OrbitLibrary"],
+)
+
+swift_library(
+    name = "Orbit",
+    srcs = ["Sources/Orbit/OrbitApp.swift"],
+    alwayslink = True,
+    copts = ["-parse-as-library"],
+    module_name = "Orbit",
+    tags = ["manual"],
+    visibility = ["//visibility:public"],
+    deps = [":OrbitLibrary"],
+)
+
+swift_test(
+    name = "OrbitLibraryTests",
+    srcs = glob(["Tests/OrbitLibraryTests/**/*.swift"]),
+    deps = [":OrbitLibrary"] + _SHAKER,
+)
+
+exports_files(["LICENSE", "OrbitCredits.txt"])
+
+swift_binary(
+    name = "source_catalog",
+    srcs = ["tools/SourceCatalog.swift"],
+    copts = ["-parse-as-library"],
+)
+
+genrule(
+    name = "package_sources",
+    srcs = ["Package.swift", "Editor.swift", "LICENSE", "OrbitCredits.txt"] + glob(["Sources/**/*.swift", "Tests/**/*.swift"]),
+    outs = ["OrbitSource.json"],
+    cmd = "$(location :source_catalog) $@ $(SRCS)",
+    tools = [":source_catalog"],
+    visibility = ["//web/app:__pkg__"],
+)

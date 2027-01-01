@@ -1,0 +1,35 @@
+load("@build_bazel_rules_apple//apple:ios.bzl", "ios_application")
+load("@build_bazel_rules_apple//apple:macos.bzl", "macos_application")
+
+_RESOURCE_FILES = ["//:LICENSE", "//:OrbitCredits.txt"]
+_BUNDLE = "dev.orbit.game"
+
+filegroup(
+    name = "icon",
+    srcs = glob(["Orbit.icon/**"]),
+    visibility = ["//visibility:public"],
+)
+
+ios_application(
+    name = "ios",
+    app_icons = [":icon"],
+    bundle_id = _BUNDLE,
+    bundle_name = "Orbit",
+    families = ["iphone", "ipad"],
+    infoplists = ["Info.plist", "iOS.plist"],
+    minimum_os_version = "17.0",
+    resources = _RESOURCE_FILES,
+    deps = ["//:Orbit"],
+)
+
+macos_application(
+    name = "macos",
+    app_icons = [":icon"],
+    bundle_id = _BUNDLE,
+    bundle_name = "Orbit",
+    entitlements = "Orbit.entitlements",
+    infoplists = ["Info.plist"],
+    minimum_os_version = "15.0",
+    resources = _RESOURCE_FILES,
+    deps = ["//:Orbit"],
+)

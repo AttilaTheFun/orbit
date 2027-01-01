@@ -1,0 +1,63 @@
+module(name = "orbit")
+
+bazel_dep(name = "isomer", version = "0.88.1")
+bazel_dep(name = "rules_swift", version = "4.4.0.isomer.6")
+bazel_dep(name = "rules_swift_package_manager", version = "1.26.0")
+bazel_dep(name = "rules_apple", version = "5.3.1.applecross.7", repo_name = "build_bazel_rules_apple")
+bazel_dep(name = "apple_support", version = "2.13.0")
+bazel_dep(name = "platforms", version = "1.1.0")
+
+swift = use_extension("@rules_swift//swift:extensions.bzl", "swift")
+swift.toolchain(name = "swift_toolchain", swift_version = "6.4.2")
+swift.wasm_sdk(
+    url = "https://github.com/AttilaTheFun/isomer_hermetic_toolchains/releases/download/isomer-6.4.2.12/swift-6.4.2-RELEASE_wasm.artifactbundle.tar.gz",
+    sha256 = "c7a306182acf47d33e6417532d12881faefa7cb8a426e29daf281127cdf00ff2",
+    implicit_deps = ["@isomer//:implicit_frameworks"],
+    cross_import_overlays = ["@isomer//frameworks/map_kit:cross_import_overlays"],
+)
+use_repo(swift, "swift_toolchain")
+
+register_toolchains(
+    "@swift_toolchain//:cc_toolchain_wasm32_xcode",
+    "@swift_toolchain//:swift_toolchain_wasm32_xcode",
+    "@swift_toolchain//:swift_toolchain_exec_ubuntu24.04",
+    "@swift_toolchain//:cc_toolchain_wasm32_ubuntu24.04",
+    "@swift_toolchain//:swift_toolchain_wasm32_ubuntu24.04",
+    "@swift_toolchain//:swift_toolchain_exec_ubuntu24.04-aarch64",
+    "@swift_toolchain//:cc_toolchain_wasm32_ubuntu24.04-aarch64",
+    "@swift_toolchain//:swift_toolchain_wasm32_ubuntu24.04-aarch64",
+)
+
+swift_deps = use_extension("@rules_swift_package_manager//:extensions.bzl", "swift_deps")
+swift_deps.from_package(
+    swift = "//third_party/swift_packages:Package.swift",
+    resolved = "//third_party/swift_packages:Package.resolved",
+)
+swift_deps.configure_package(
+    name = "shaker",
+    target_deps = {"ShakerWorld": ["@orbit//:world_ui"]},
+)
+inject_repo(swift_deps, "isomer", "orbit")
+use_repo(swift_deps, "swift_package", "swiftpkg_isomer", "swiftpkg_shaker")
+
+# The in-game Swift editor uses the same browser compiler as Shaker.
+http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+http_archive(
+    name = "ftls",
+    build_file = "//web/app:BUILD.ftls.bazel",
+    sha256 = "dacaccb845977a4dc412fd3bb0ca037fda7f95c2f6c1ef353b90fadb8eabc5fb",
+    strip_prefix = "ftls-31f0cdbfd100250fa326da17170293c8f3ee6039",
+    type = "tar.gz",
+    url = "https://codeload.github.com/AttilaTheFun/ftls/tar.gz/31f0cdbfd100250fa326da17170293c8f3ee6039",
+)
+
+# Reuse the pinned package's test harness only. The app ships no browser driver.
+browser_support = use_repo_rule("//web/tests:browser.bzl", "browser_support")
+browser_support(
+    name = "browser_support",
+    sources = [
+        "@swiftpkg_shaker//:tools/browser_check/Chrome.swift",
+        "@swiftpkg_shaker//:tools/browser_check/Site.swift",
+        "@swiftpkg_shaker//:tools/browser_check/StageSite.swift",
+    ],
+)

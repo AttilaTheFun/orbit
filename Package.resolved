@@ -1,0 +1,24 @@
+{
+  "originHash" : "7cac8e41d8e493c03f6213b0dbed6ef1892b5b36bcf699556ae8c94b1980de19",
+  "pins" : [
+    {
+      "identity" : "shaker",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/AttilaTheFun/shaker.git",
+      "state" : {
+        "revision" : "f583454fe9594a597a0b1112c88dbddc74f46c40",
+        "version" : "0.74.1"
+      }
+    },
+    {
+      "identity" : "swift-argument-parser",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-argument-parser.git",
+      "state" : {
+        "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
+        "version" : "1.8.2"
+      }
+    }
+  ],
+  "version" : 3
+}

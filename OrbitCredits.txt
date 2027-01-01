@@ -1,0 +1,86 @@
+ORBIT    THE LOST CHORD
+
+A game by the Shaker project.
+
+Origins and license
+-------------------
+
+Orbit began in Shaker. The game sources, tests and browser host in this
+repository adapt the Orbit example, its tests and the web support files
+from https://github.com/AttilaTheFun/shaker/tree/v0.74.1
+(commit f583454fe9594a597a0b1112c88dbddc74f46c40). Changes include the
+standalone Swift package, shared library, app, command-line player,
+replay and remix tools, browser integration and homepage.
+
+The original game, the changes here and the Orbit artwork, music and
+effects listed below use the Apache License, Version 2.0. See LICENSE.
+The original game credit is in Examples/Orbit/OrbitCredits.txt at that
+release. The runtime and platform notices below apply separately.
+
+Game assets
+-----------
+
+The following directories are under Sources/OrbitLibrary. The game
+generates the scene and audio during play using its own Swift code.
+
+* Models and motion. SolarSystem.swift, Islands/ and Pilot/ construct
+  Meadow, Frost, Tide, Ember, Chime, Eclipse, the traveler, suit,
+  gravity tools, wildlife, plants and buildings. Flight/ controls their
+  movement and the flight simulation. Rendering/ builds the meshes,
+  bells, signals, lights and echo of a previous flight. There are no
+  imported model, rig or animation files.
+
+* Surfaces and effects. Rendering/ generates the sky, lighting, colors,
+  trails and particles. The renderer creates its own texture buffers.
+  Export/ renders frames from the game. There are no imported textures,
+  sky boxes, sprite sheets, videos or pre-rendered game backgrounds.
+
+* Music. Music/LostChord.swift and Music/OrbitScore.swift contain the
+  original composition and sequencing. Music/OrbitSynth.swift generates
+  the instruments. The arrangement follows the voices found in flight.
+
+* Sound effects. Music/OrbitSynth.swift also synthesizes game effects,
+  including GravitySound. Music/OrbitPlayer.swift, Interface/AudioOutput.swift
+  and the browser host handle playback. There are no imported samples,
+  instrument banks, recordings or third-party songs.
+
+* Story, lettering and controls. Flight/ and Interface/ contain the
+  original story, dialogue, labels and interface. SwiftUI requests fonts
+  and symbols from the platform. The web pages use system fonts. No font
+  files or extracted system symbol artwork are included in this repository.
+
+Icons and homepage
+------------------
+
+* apple/Orbit.icon/Assets/Planet.svg and Orbit.svg are original vector
+  layers for the planet and its orbit. apple/Orbit.icon/icon.json describes
+  their colors, arrangement and effects for the Apple icon tools.
+* web/app/index.html embeds the original SVG planet from the Shaker
+  example's index.html. web/home/planet.svg draws a matching mark for
+  the homepage using circles and ellipses.
+* web/home/orbit.webp is an image of the game from the Shaker release
+  above, at web/splash_web_application/images/orbit.webp. The standalone
+  copy omits the embedded color profile and retains the VP8 image bytes.
+  Original SHA-256
+  9e5862ad90f7667aaabe262e05d43496540caca6d638ed82678932e4cd3d5cfc
+  Standalone SHA-256
+  965b97173ee8c8947c073a46736327668c9524ea2fe49bf182a8fea80dd4b8b9
+
+Build and runtime notices
+-------------------------
+
+* Shaker v0.74.1 provides ShakerWorld, ShakerGeometry and ShakerScene.
+  web/app/SwiftPreview.js and ViewportHost.js adapt Shaker's web/ files.
+  These components use the Apache License, Version 2.0.
+* The web build uses Isomer v0.88.1 (Apache License, Version 2.0).
+  The built site includes IsomerThirdPartyNotices.txt for its runtime
+  and dependencies. See https://github.com/AttilaTheFun/isomer/tree/v0.88.1
+* The browser editor uses FTLS under the Apache License, Version 2.0.
+  MODULE.bazel pins the same source as Shaker's web/remix/ftls.json.
+  See https://github.com/AttilaTheFun/ftls/tree/31f0cdbfd100250fa326da17170293c8f3ee6039
+  The web build copies its license to FTLS-LICENSE.txt.
+* web/app/Swift-LICENSE.txt covers the Swift 6.4.2 runtime, including
+  the Runtime Library Exception. web/app/WASI-LICENSES.txt contains the
+  licenses for wasi-libc at wasi-sdk-31 and its components. Both notices
+  come from tools/shaker_game/ in the Shaker release above and accompany
+  the browser player.

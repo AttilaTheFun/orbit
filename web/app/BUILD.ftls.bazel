@@ -1,0 +1,28 @@
+load("@rules_swift//swift:swift.bzl", "swift_library")
+
+package(features = ["swift.enable_v6", "swift.no_toolchain_implicit_deps"])
+
+swift_library(
+    name = "FTLSCore",
+    srcs = glob(["Sources/FTLSCore/*.swift"]),
+    module_name = "FTLSCore",
+)
+
+swift_library(
+    name = "FTLS",
+    srcs = glob(["Sources/FTLS/*.swift"]),
+    module_name = "FTLS",
+    deps = [":FTLSCore"],
+)
+
+swift_library(
+    name = "bridge",
+    srcs = ["Tools/BrowserWorker/Bridge.swift"],
+    alwayslink = True,
+    copts = ["-enable-experimental-feature", "Extern"],
+    module_name = "FTLSBrowser",
+    visibility = ["//visibility:public"],
+    deps = [":FTLS"],
+)
+
+exports_files(["LICENSE", "Tools/BrowserWorker/compiler.js", "Tools/BrowserWorker/worker.js"])

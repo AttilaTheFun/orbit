@@ -1,0 +1,26 @@
+load("@isomer//tools/wasm:defs.bzl", "combine_sites", "site_imports_test", "web_server")
+load("@rules_swift//swift:swift.bzl", "swift_test")
+
+combine_sites(
+    name = "site",
+    sites = {
+        "//web/home:home_site": ".",
+        "//web/app:app_site": "app",
+    },
+)
+
+site_imports_test(
+    name = "site_imports_test",
+    entries = ["index.html", "app/index.html"],
+    site = ":site",
+)
+
+web_server(name = "serve", port = "8092", site = ":site")
+
+swift_test(
+    name = "website_tests",
+    srcs = ["WebsiteTests.swift"],
+    data = [":site"],
+    features = ["swift.enable_v6"],
+    deps = ["//:OrbitLibrary", "@swiftpkg_shaker//:ShakerWorkspace"],
+)
